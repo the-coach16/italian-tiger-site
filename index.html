@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Italian Tigers | E-Football Team</title>
+<meta name="description" content="Sito ufficiale degli Italian Tigers: team e-football italiano. Scopri la squadra, i tornei e contattaci.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="Italian Tigers | E-Football Team">
+<meta property="og:image" content="/uploads/logo.png">
+<link rel="icon" type="image/png" href="/uploads/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav>
+  <a href="#home" class="brand"><img id="navLogo" src="/uploads/logo.png" alt="Logo Italian Tigers"><span>Italian <b>Tigers</b></span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#team" data-route="team" class="nav-g"><span>Il nostro team</span></a></li>
+    <li><a href="#tornei" data-route="tornei" class="nav-w"><span>Tornei</span></a></li>
+    <li><a href="#contatti" data-route="contatti" class="nav-r"><span>Contatti</span></a></li>
+  </ul>
+  <div class="nav-lang">
+    <button type="button" class="lang-flip" id="langFlip" data-lang="it"><span class="flip-inner"><span class="face f-it"><svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="14" height="40" fill="#008c45"/><rect x="13.4" width="13.4" height="40" fill="#f4f4f0"/><rect x="26" width="14" height="40" fill="#cd212a"/></svg></span><span class="face f-en"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#012169"/><path d="M0 0L40 40M40 0L0 40" stroke="#fff" stroke-width="7"/><path d="M0 0L40 40M40 0L0 40" stroke="#C8102E" stroke-width="2.4"/><path d="M20 0V40M0 20H40" stroke="#fff" stroke-width="11"/><path d="M20 0V40M0 20H40" stroke="#C8102E" stroke-width="6.5"/></svg></span></span></button>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<main id="view"></main>
+
+
+<div class="t-overlay" id="tDetail"></div>
+<div class="lightbox" id="lightbox"><img src="" alt=""></div>
+
+<div class="modal-overlay" id="loginModal">
+  <form class="modal" id="loginForm" autocomplete="on">
+    <button type="button" class="modal-close" data-close="loginModal">✕</button>
+    <h3>Accesso riservato</h3>
+        <div class="field"><label for="lPass">Password</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+    <div class="err" id="loginErr"></div>
+    <div class="form-actions"><button class="btn" type="submit">Accedi</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

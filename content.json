@@ -1,0 +1,59 @@
+{
+  "site": {
+    "logo": "/uploads/logo.png",
+    "heroImages": [
+      "/uploads/hero.jpg"
+    ],
+    "heroTitle": "Italian Tigers",
+    "heroText": "Inserire frase a tema",
+    "texts": {
+      "tornei_tag": "QUESTA é UNA PROVA!"
+    },
+    "sectionBgs": {
+      "team": "/uploads/site/bg-team-1793821379295.jpg"
+    },
+    "manualOrder": {
+      "players": true,
+      "tournaments": false
+    },
+    "contact": {
+      "email": "",
+      "link": "",
+      "linkLabel": "Scrivici in privato",
+      "note": "Inserire frase a tema"
+    }
+  },
+  "players": [
+    {
+      "id": "demo1",
+      "name": "Fulvio Minopoli",
+      "role": "Fondatore",
+      "description": "",
+      "results": "",
+      "photo": ""
+    },
+    {
+      "id": "demo2",
+      "name": "Francesco",
+      "role": "Capitano",
+      "description": "Inserire frase a tema",
+      "results": "",
+      "photo": "/uploads/players/demo2-1793821116822.jpg"
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "demo-t1",
+      "title": "Torneo di esempio",
+      "date": "2026-12-01",
+      "bracket": {
+        "url": "",
+        "type": "image"
+      },
+      "rules": {
+        "text": "Regolamento di esempio.\n1. Partite da 10 minuti.\n2. Fair play sempre.",
+        "url": ""
+      }
+    }
+  ]
+}
