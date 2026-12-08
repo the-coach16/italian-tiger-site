@@ -8,7 +8,8 @@ const app = express();
 app.use(express.json({ limit: '5mb' }));
 
 const ROOT = path.join(__dirname, '..');
-const USE_BLOB = !!process.env.BLOB_READ_WRITE_TOKEN;
+// Token fisso oppure collegamento OIDC (BLOB_STORE_ID): le credenziali le risolve l'SDK
+const USE_BLOB = !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 const blob = USE_BLOB ? require('@vercel/blob') : null;
 
 function env(name) {
