@@ -56,24 +56,28 @@ let _cache = null, _cacheTime = 0, _contentBlobUrl = null;
 
 const EMPTY_CONTENT = { site: { logo: '', heroImages: [], heroTitle: '', heroText: '', texts: {}, sectionBgs: {}, manualOrder: {}, contact: {} }, players: [], tournaments: [] };
 
+// null = content.json non ancora creato su Blob. Ogni altro problema lancia un errore:
+// ripiegare sul file del repo farebbe sovrascrivere i dati veri al salvataggio successivo.
+async function readBlobContent() {
+  let url = _contentBlobUrl || process.env.BLOB_CONTENT_URL || null;
+  if (!url && process.env.BLOB_STORE_BASE_URL) url = `${process.env.BLOB_STORE_BASE_URL}/content.json`;
+  let r = url ? await fetch(url, { cache: 'no-store' }) : null;
+  if (!r || r.status === 404) {
+    const { blobs } = await blob.list({ prefix: 'content.json' });
+    const found = blobs.find(b => b.pathname === 'content.json');
+    if (!found) return null;
+    url = found.url;
+    r = await fetch(url, { cache: 'no-store' });
+  }
+  if (!r.ok) throw new Error(`Lettura content.json da Blob fallita: HTTP ${r.status}`);
+  const data = await r.json();
+  _contentBlobUrl = url;
+  return data;
+}
+
 async function getContentData() {
   if (_cache && Date.now() - _cacheTime < CONTENT_CACHE_TTL_MS) return _cache;
-  let data = null;
-  if (USE_BLOB) {
-    try {
-      let url = _contentBlobUrl || process.env.BLOB_CONTENT_URL || null;
-      if (!url && process.env.BLOB_STORE_BASE_URL) url = `${process.env.BLOB_STORE_BASE_URL}/content.json`;
-      if (!url) {
-        const { blobs } = await blob.list({ prefix: 'content.json' });
-        const found = blobs.find(b => b.pathname === 'content.json');
-        if (found) url = found.downloadUrl;
-      }
-      if (url) {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (r.ok) { data = await r.json(); _contentBlobUrl = url; }
-      }
-    } catch (e) { /* ripiega sul file locale */ }
-  }
+  let data = USE_BLOB ? await readBlobContent() : null;
   if (!data) {
     const p = path.join(ROOT, 'content.json');
     if (fs.existsSync(p)) data = JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -86,7 +90,7 @@ async function getContentData() {
 async function saveContentData(data) {
   if (USE_BLOB) {
     await blob.put('content.json', Buffer.from(JSON.stringify(data)), {
-      access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true
+      access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60
     });
   } else {
     fs.writeFileSync(path.join(ROOT, 'content.json'), JSON.stringify(data, null, 2));
@@ -175,7 +179,8 @@ app.get('/api/get-content', async (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
     res.json(await getContentData());
   } catch (err) {
-    res.json(EMPTY_CONTENT);
+    console.error(err);
+    res.status(503).json({ error: 'Contenuti non disponibili' });
   }
 });
 

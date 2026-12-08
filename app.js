@@ -22,6 +22,7 @@
   function tr(x) { return LANG === 'en' && EN[x] ? EN[x] : x; }
   var content = { site: { heroImages: [], contact: {} }, players: [], tournaments: [] };
   var token = null;
+  var contentLoaded = false; // true solo dopo una lettura riuscita dal server
   var view = document.getElementById('view');
 
   try { sessionStorage.removeItem('it_token'); } catch (e) {} // la sessione admin vive solo in memoria: ogni apertura = modalità utente
@@ -66,6 +67,7 @@
     applySite(); render();
   }
   function saveContent(c) {
+    if (!contentLoaded) return Promise.reject(new Error('Contenuti online non caricati: ricarica la pagina'));
     return api('/api/save-content', { method: 'POST', body: c }).then(function (d) { setContent(d.content); return d.content; });
   }
 
@@ -411,7 +413,7 @@
   // ── AVVIO ──────────────────────────────────────────────────────────────────
   applyLang(); applySite(); render();
   fetch('/api/get-content').then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.site) { content = d; try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} applySite(); render(); }
+    if (d && d.site) { contentLoaded = true; content = d; try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} applySite(); render(); }
   }).catch(function () {});
   fetch('/api/external-tournaments').then(function (r) { return r.json(); }).then(function (l) {
     if (Array.isArray(l) && l.length) { extTournaments = l; render(); }
