@@ -524,24 +524,33 @@
       '<div class="field"><label>Ruolo</label><input type="text" id="pRole" maxlength="60" placeholder="Es. Capitano" value="' + ctx.esc(p.role) + '"></div>' +
       '<div class="field"><label>Descrizione</label><textarea id="pDesc" maxlength="800">' + ctx.esc(p.description) + '</textarea></div>' +
       '<div class="field"><label>Risultati (una voce per riga; se vuoto non viene mostrato)</label><textarea id="pResults" maxlength="1500">' + ctx.esc(p.results) + '</textarea></div>' +
-      '<div class="field"><label>Foto (trascina qui o clicca)</label><div id="pPhoto"></div></div>' +
+      '<div class="field"><label>Foto (trascina qui o clicca)</label><div id="pPhoto"></div>' +
+      '<button type="button" class="btn danger small" id="pPhotoDel"' + (p.photo ? '' : ' hidden') + '>Rimuovi foto</button></div>' +
       '<div class="form-actions"><button class="btn ghost" id="pCancel">Annulla</button><button class="btn" id="pSave" data-label="Salva">Salva</button></div>';
-    var dz = dropzone($('#pPhoto', body), { label: 'Trascina un\'immagine', accept: 'image/*', current: p.photo, preview: true, edit: EDIT.player });
+    var dz = dropzone($('#pPhoto', body), { label: 'Trascina un\'immagine', accept: 'image/*', current: p.photo, preview: true, edit: EDIT.player,
+      onPick: function () { photoDel.hidden = false; } });
+    // La rimozione diventa definitiva solo con "Salva": "Annulla" la scarta
+    var photoDel = $('#pPhotoDel', body), oldPhoto = p.photo, dropPhoto = false;
+    photoDel.onclick = function () {
+      dropPhoto = true; dz.file = null; photoDel.hidden = true;
+      $('#pPhoto', body).querySelectorAll('.preview, .pe-link').forEach(function (el) { el.remove(); });
+      $('#pPhoto .fname', body).textContent = '';
+    };
     $('#pCancel', body).onclick = show;
     var save = $('#pSave', body);
     save.onclick = function () {
       var name = $('#pName', body).value.trim();
       if (!name) return ctx.toast('Inserisci il nome');
       busy(save, true);
-      var oldPhoto = p.photo;
       var step = dz.file ? upload(dz.file, 'players', p.id).then(function (r) { p.photo = r.url; }) : Promise.resolve();
       step.then(function () {
+        if (dropPhoto && !dz.file) p.photo = '';
         p.name = name; p.role = $('#pRole', body).value.trim(); p.description = $('#pDesc', body).value; p.results = $('#pResults', body).value;
         var i = c.players.findIndex(function (x) { return x.id === p.id; });
         if (i < 0) c.players.push(p); else c.players[i] = p;
         return ctx.saveContent(c);
       }).then(function () {
-        if (dz.file && oldPhoto) removeFile(oldPhoto);
+        if (oldPhoto && oldPhoto !== p.photo) removeFile(oldPhoto);
         ctx.toast('Giocatore salvato'); show();
       }).catch(function (e) { busy(save, false); fail(e); });
     };
