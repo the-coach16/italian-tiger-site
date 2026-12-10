@@ -7,7 +7,6 @@
   try { if (localStorage.getItem('it_lang') === 'en') LANG = 'en'; } catch (e) {}
   var EN = {
     'Il nostro team': 'Our team', 'Tornei': 'Tournaments', 'Contatti': 'Contacts', 'Dal campo': 'From the pitch',
-    'Inserire frase a tema': 'Insert a themed phrase',
     'Le schede dei giocatori arriveranno presto.': 'Player profiles are coming soon.',
     'Risultati': 'Results', 'Chi è': 'About', 'Scopri di più': 'Learn more', 'Chiudi': 'Close',
     'Nessun torneo in programma al momento.': 'No tournaments scheduled at the moment.',
@@ -73,11 +72,11 @@
 
   // Scritte modificabili in admin: content.site.texts[key] oppure il default
   var TEXT_DEFAULTS = {
-    gallery_tag: 'Inserire frase a tema', gallery_title: 'Dal campo',
+    gallery_tag: '', gallery_title: 'Dal campo',
     hero_btn_team: 'Il nostro team', hero_btn_tornei: 'Tornei',
-    team_tag: 'Inserire frase a tema', team_title: 'Il nostro team', team_sub: 'Inserire frase a tema',
-    tornei_tag: 'Inserire frase a tema', tornei_title: 'Tornei', tornei_sub: 'Inserire frase a tema',
-    contatti_tag: 'Inserire frase a tema', contatti_title: 'Contatti'
+    team_tag: '', team_title: 'Il nostro team', team_sub: '',
+    tornei_tag: '', tornei_title: 'Tornei', tornei_sub: '',
+    contatti_tag: '', contatti_title: 'Contatti'
   };
   function t(key) {
     var v = content.site && content.site.texts && content.site.texts[key];
@@ -170,7 +169,7 @@
       '<div class="hero-content">' +
       '<img class="hero-logo" src="' + esc(s.logo || '/uploads/logo.png') + '" alt="Logo Italian Tigers">' +
       '<h1 data-edit-path="site.heroTitle">' + h1 + '</h1>' +
-      '<p data-edit-path="site.heroText">' + esc(s.heroText || tr('Inserire frase a tema')) + '</p>' +
+      '<p data-edit-path="site.heroText">' + esc(s.heroText || '') + '</p>' +
       '<div class="hero-cta"><a class="btn" href="#team">' + t('hero_btn_team') + '</a><a class="btn ghost" href="#tornei">' + t('hero_btn_tornei') + '</a></div>' +
       '</div></section>' + gallery;
 
@@ -294,7 +293,7 @@
     if (c.email) items += '<a class="contact-item" href="mailto:' + esc(c.email) + '"><div><span class="lbl">EMAIL</span><span class="val">' + esc(c.email) + '</span></div></a>';
     if (c.link) items += '<a class="contact-item" href="' + esc(c.link) + '" target="_blank" rel="noopener"><div><span class="lbl">' + tr('CONTATTO PRIVATO') + '</span><span class="val">' + esc(c.linkLabel || c.link) + '</span></div></a>';
     if (!items) items = '<div class="empty">' + tr('Contatti in arrivo.') + '</div>';
-    return '<div class="page-inner"><div class="page-head"><span class="tag">' + t('contatti_tag') + '</span><h1>' + t('contatti_title') + '</h1><p data-edit-path="site.contact.note">' + esc(c.note || tr('Inserire frase a tema')) + '</p></div>' +
+    return '<div class="page-inner"><div class="page-head"><span class="tag">' + t('contatti_tag') + '</span><h1>' + t('contatti_title') + '</h1><p data-edit-path="site.contact.note">' + esc(c.note || '') + '</p></div>' +
       '<div class="contact-box">' + items + '</div></div>';
   }
 

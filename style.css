@@ -213,6 +213,8 @@ nav::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; h
 .hero > .adm-corner { top: 84px; right: 16px; }
 .adm-edit { cursor: text; outline: 1px dashed transparent; outline-offset: 3px; transition: outline-color .2s; }
 .adm-edit:hover { outline-color: var(--gold); }
+.adm-edit:empty { display: inline-block; min-width: 12rem; outline-color: var(--gold); }
+.adm-edit:empty::before { content: 'Vuoto: clicca per scrivere'; opacity: .5; }
 .adm-edit:focus { outline: 2px solid var(--tiger); background: rgba(240,138,36,0.08); }
 .adm-bar { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 .adm-btn { font: inherit; cursor: pointer; border: 1px solid var(--gold); background: rgba(0,0,0,0.75); color: var(--gold-light); }
