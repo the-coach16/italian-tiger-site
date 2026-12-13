@@ -678,17 +678,36 @@
   }
 
   // ── CONTATTI ──────────────────────────────────────────────────────────────
+  // '' = campo vuoto, null = non è un indirizzo web. Il server accetta solo https://
+  function normalizeLink(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) v = v.replace(/^https?:\/\//i, 'https://');
+    else v = 'https://' + v;
+    if (!/^https:\/\/[^\s"'<>]+$/.test(v)) return null;
+    try {
+      var u = new URL(v);
+      return !u.username && !u.password && /[^.]\.[^.]{2,}$/.test(u.hostname) ? v : null;
+    } catch (e) { return null; }
+  }
+
   function contactForm(body) {
     var c = ctx.getContent(), k = c.site.contact || {};
     body.innerHTML = '<div class="field"><label>Email</label><input type="email" id="cMail" maxlength="120" value="' + ctx.esc(k.email) + '"></div>' +
       '<div class="row"><div class="field"><label>Link contatto privato (https://…)</label><input type="url" id="cLink" value="' + ctx.esc(k.link) + '"></div>' +
       '<div class="field"><label>Testo del link</label><input type="text" id="cLabel" maxlength="60" value="' + ctx.esc(k.linkLabel) + '"></div></div>' +
+      '<div class="err" id="cErr" role="alert"></div>' +
       '<div class="field"><label>Messaggio</label><textarea id="cNote" maxlength="400">' + ctx.esc(k.note) + '</textarea></div>' +
       '<div class="form-actions"><button class="btn" id="cSave" data-label="Salva">Salva</button></div>';
     var save = $('#cSave', body);
     save.onclick = function () {
+      var field = $('#cLink', body), link = normalizeLink(field.value);
+      $('#cErr', body).textContent = link === null ? 'Link non valido. Esempio: https://instagram.com/nomeprofilo' : '';
+      field.setAttribute('aria-invalid', String(link === null));
+      if (link === null) return field.focus();
+      field.value = link;
       busy(save, true);
-      c.site.contact = { email: $('#cMail', body).value, link: $('#cLink', body).value, linkLabel: $('#cLabel', body).value, note: $('#cNote', body).value };
+      c.site.contact = { email: $('#cMail', body).value, link: link, linkLabel: $('#cLabel', body).value, note: $('#cNote', body).value };
       ctx.saveContent(c).then(function () { ctx.toast('Contatti salvati'); show(); }).catch(function (e) { busy(save, false); fail(e); });
     };
   }

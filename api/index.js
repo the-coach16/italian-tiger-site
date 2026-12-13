@@ -218,6 +218,9 @@ app.get('/api/external-tournaments', async (req, res) => {
 app.post('/api/save-content', authenticate, async (req, res) => {
   try {
     const clean = sanitize(req.body);
+    // un link scartato non deve risultare "salvato"
+    const rawLink = str(req.body?.site?.contact?.link, 600);
+    if (rawLink && !clean.site.contact.link) return res.status(400).json({ error: 'Link contatto non valido: deve iniziare con https://' });
     await saveContentData(clean);
     res.json({ success: true, content: clean });
   } catch (err) {
