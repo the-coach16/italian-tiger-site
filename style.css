@@ -129,7 +129,8 @@ nav::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; h
 .member-panel-inner { border-top: 1px solid var(--border); margin-top: 1.1rem; padding-top: 1rem; text-align: left; }
 .member-tops-title { font-family: var(--display); letter-spacing: 0.2em; color: var(--tiger); margin-bottom: 0.4rem; }
 .member-bio { color: var(--text-dim); font-size: 0.95rem; white-space: pre-line; }
-.member-expand-hint { font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.15em; color: var(--text-muted); margin-top: 0.8rem; }
+.member-expand-hint { font-family: var(--display); font-size: 0.95rem; letter-spacing: 0.15em; color: var(--text-muted); margin-top: 0.8rem; background: none; border: 0; padding: 0.2rem 0.4rem; cursor: pointer; }
+.member-expand-hint:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .member-card.expanded .member-expand-hint { color: var(--gold-dim); }
 
 /* TORNEI (card verticali stile "guide" del vecchio sito) */

@@ -213,7 +213,7 @@
           '<div class="member-hero-info"><div class="member-hero-name">' + esc(p.name) + '</div>' + heroRole + '</div></div>' +
           '<div class="member-panel"><div class="member-panel-inner"><div class="member-tops-title">' + tr('Chi è') + '</div>' +
           '<p class="member-bio">' + esc(p.description || '—') + '</p>' + resultsBlock + '</div></div>' +
-          '<div class="member-expand-hint">' + tr('Scopri di più') + '</div></div>';
+          '<button type="button" class="member-expand-hint" aria-expanded="false" data-name="' + esc(p.name) + '" aria-label="' + esc(tr('Scopri di più') + ': ' + p.name) + '">' + tr('Scopri di più') + '</button></div>';
       }).join('') + '</div>';
     }
     return '<div class="page-inner"><div class="page-head"><span class="tag">' + t('team_tag') + '</span><h1>' + t('team_title') + '</h1>' +
@@ -299,6 +299,15 @@
 
   // ── INTERAZIONI ────────────────────────────────────────────────────────────
   var lightbox = document.getElementById('lightbox');
+  // il pulsante nella card è il punto di accesso da tastiera: il click risale alla card
+  function setCardOpen(card, open) {
+    var btn = card.querySelector('.member-expand-hint');
+    var label = tr(open ? 'Chiudi' : 'Scopri di più');
+    card.classList.toggle('expanded', open);
+    btn.textContent = label;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', label + ': ' + btn.dataset.name);
+  }
   document.addEventListener('click', function (e) {
     var z = e.target.closest('[data-zoom]');
     if (z) { lightbox.querySelector('img').src = z.src; lightbox.classList.add('open'); return; }
@@ -306,10 +315,8 @@
     var mc = e.target.closest('.member-card');
     if (mc) {
       var wasOpen = mc.classList.contains('expanded');
-      document.querySelectorAll('.member-card.expanded').forEach(function (c) {
-        c.classList.remove('expanded'); c.querySelector('.member-expand-hint').textContent = tr('Scopri di più');
-      });
-      if (!wasOpen) { mc.classList.add('expanded'); mc.querySelector('.member-expand-hint').textContent = tr('Chiudi'); }
+      document.querySelectorAll('.member-card.expanded').forEach(function (c) { setCardOpen(c, false); });
+      if (!wasOpen) setCardOpen(mc, true);
       var team = document.getElementById('team');
       if (team) team.classList.toggle('has-expanded', !wasOpen);
       return;
@@ -317,9 +324,7 @@
     var tm = document.getElementById('team');
     if (tm && tm.classList.contains('has-expanded')) {
       tm.classList.remove('has-expanded');
-      document.querySelectorAll('.member-card.expanded').forEach(function (c) {
-        c.classList.remove('expanded'); c.querySelector('.member-expand-hint').textContent = tr('Scopri di più');
-      });
+      document.querySelectorAll('.member-card.expanded').forEach(function (c) { setCardOpen(c, false); });
     }
     var cl = e.target.closest('[data-close]');
     if (cl) document.getElementById(cl.dataset.close).classList.remove('open');
