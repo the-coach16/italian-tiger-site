@@ -16,12 +16,14 @@
     'Scarica PDF': 'Download PDF', 'Apri immagine': 'Open image', 'REGOLAMENTO': 'RULES',
     'Scarica regolamento (PDF)': 'Download rules (PDF)', 'Dettagli in arrivo.': 'Details coming soon.',
     'CONTATTO PRIVATO': 'PRIVATE CONTACT', 'Contatti in arrivo.': 'Contacts coming soon.',
-    'Sezione successiva': 'Next section', 'Torna in alto': 'Back to top'
+    'Sezione successiva': 'Next section', 'Torna in alto': 'Back to top',
+    'Caricamento…': 'Loading…', 'Non riesco a caricare i contenuti.': 'Content could not be loaded.', 'Riprova': 'Try again'
   };
   function tr(x) { return LANG === 'en' && EN[x] ? EN[x] : x; }
   var content = { site: { heroImages: [], contact: {} }, players: [], tournaments: [] };
   var token = null;
   var contentLoaded = false; // true solo dopo una lettura riuscita dal server
+  var loadFailed = false;
   var view = document.getElementById('view');
 
   try { sessionStorage.removeItem('it_token'); } catch (e) {} // la sessione admin vive solo in memoria: ogni apertura = modalità utente
@@ -184,12 +186,20 @@
     return i < 0 ? ROLES.length : i;
   }
 
+  // "vuoto" si può dire solo dopo una lettura riuscita: prima è caricamento o errore
+  function emptyState(msg) {
+    if (contentLoaded) return '<div class="empty">' + tr(msg) + '</div>';
+    if (!loadFailed) return '<div class="empty" role="status">' + tr('Caricamento…') + '</div>';
+    return '<div class="empty" role="alert">' + tr('Non riesco a caricare i contenuti.') +
+      '<div><button type="button" class="btn ghost small" data-retry>' + tr('Riprova') + '</button></div></div>';
+  }
+
   function teamPage() {
     var players = (content.players || []).slice();
     if (!(content.site && content.site.manualOrder && content.site.manualOrder.players)) players.sort(function (x, y) { return roleRank(x.role) - roleRank(y.role); });
     var body;
     if (!players.length) {
-      body = '<div class="empty">' + tr('Le schede dei giocatori arriveranno presto.') + '</div>';
+      body = emptyState('Le schede dei giocatori arriveranno presto.');
     } else {
       body = '<div class="members-grid">' + players.map(function (p) {
         var ini = esc(initials(p.name));
@@ -247,7 +257,7 @@
         }).join('');
     var body = cards
       ? '<div class="guide-grid">' + cards + '</div>'
-      : '<div class="empty">' + tr('Nessun torneo in programma al momento.') + '</div>';
+      : emptyState('Nessun torneo in programma al momento.');
     return '<div class="page-inner"><div class="page-head"><span class="tag">' + t('tornei_tag') + '</span><h1>' + t('tornei_title') + '</h1>' +
       '<p>' + t('tornei_sub') + '</p></div>' + body + '</div>';
   }
@@ -264,7 +274,7 @@
     var ext = extTournaments.filter(function (x) { return x.id === id; })[0];
     if (ext) return externalTournamentPage(ext);
     var t =(content.tournaments || []).filter(function (x) { return x.id === id; })[0];
-    if (!t) return '<div class="page-inner"><a class="back" href="#tornei">' + tr('← TORNEI') + '</a><div class="empty">' + tr('Torneo non trovato.') + '</div></div>';
+    if (!t) return '<div class="page-inner"><a class="back" href="#tornei">' + tr('← TORNEI') + '</a>' + emptyState('Torneo non trovato.') + '</div>';
     var b = t.bracket || {}, r = t.rules || {};
     var bracket = '';
     if (b.url) {
@@ -292,7 +302,7 @@
     var items = '';
     if (c.email) items += '<a class="contact-item" href="mailto:' + esc(c.email) + '"><div><span class="lbl">EMAIL</span><span class="val">' + esc(c.email) + '</span></div></a>';
     if (c.link) items += '<a class="contact-item" href="' + esc(c.link) + '" target="_blank" rel="noopener"><div><span class="lbl">' + tr('CONTATTO PRIVATO') + '</span><span class="val">' + esc(c.linkLabel || c.link) + '</span></div></a>';
-    if (!items) items = '<div class="empty">' + tr('Contatti in arrivo.') + '</div>';
+    if (!items) items = emptyState('Contatti in arrivo.');
     return '<div class="page-inner"><div class="page-head"><span class="tag">' + t('contatti_tag') + '</span><h1>' + t('contatti_title') + '</h1><p data-edit-path="site.contact.note">' + esc(c.note || '') + '</p></div>' +
       '<div class="contact-box">' + items + '</div></div>';
   }
@@ -416,9 +426,23 @@
 
   // ── AVVIO ──────────────────────────────────────────────────────────────────
   applyLang(); applySite(); render();
-  fetch('/api/get-content').then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.site) { contentLoaded = true; content = d; try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} applySite(); render(); }
-  }).catch(function () {});
+  function loadContent() {
+    loadFailed = false;
+    fetch('/api/get-content').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.site) throw new Error('Risposta senza contenuti');
+      contentLoaded = true; content = d; try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} applySite(); render();
+    }).catch(function (x) {
+      console.error('Lettura contenuti fallita', x);
+      loadFailed = true; render();
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-retry]')) { loadContent(); render(); }
+  });
+  loadContent();
   fetch('/api/external-tournaments').then(function (r) { return r.json(); }).then(function (l) {
     if (Array.isArray(l) && l.length) { extTournaments = l; render(); }
   }).catch(function () {});
